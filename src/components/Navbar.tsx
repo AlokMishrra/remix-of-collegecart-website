@@ -1,5 +1,7 @@
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import logo from "@/assets/logo.png";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -7,19 +9,18 @@ const Navbar = () => {
   return (
     <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ShoppingCart className="h-8 w-8 text-primary" />
-          <span className="text-2xl font-heading font-bold text-primary">CollegeCart</span>
-        </div>
+        <Link to="/" className="flex items-center gap-2">
+          <img src={logo} alt="CollegeCart" className="h-10 object-contain" />
+        </Link>
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
-          <a href="#" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Sign In</a>
+          <a href="https://collegecart.base44.app/" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Sign In</a>
           <span className="text-border">|</span>
-          <a href="#" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Partner With Us</a>
-          <a href="#" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-accent transition-colors">
+          <Link to="/partner" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Partner With Us</Link>
+          <Link to="/partner" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-accent transition-colors">
             Partner With Us
-          </a>
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -30,11 +31,11 @@ const Navbar = () => {
 
       {menuOpen && (
         <div className="md:hidden border-t border-border bg-background px-4 py-4 flex flex-col gap-3">
-          <a href="#" className="text-sm font-medium text-foreground">Sign In</a>
-          <a href="#" className="text-sm font-medium text-foreground">Partner With Us</a>
-          <a href="#" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold text-center">
+          <a href="https://collegecart.base44.app/" className="text-sm font-medium text-foreground">Sign In</a>
+          <Link to="/partner" className="text-sm font-medium text-foreground" onClick={() => setMenuOpen(false)}>Partner With Us</Link>
+          <Link to="/partner" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold text-center" onClick={() => setMenuOpen(false)}>
             Partner With Us
-          </a>
+          </Link>
         </div>
       )}
     </nav>
