@@ -20,11 +20,11 @@ const DownloadCTA = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a href="#" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-accent transition-colors shadow-lg text-lg">
+          <a href="https://collegecart.base44.app/" className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-accent transition-colors shadow-lg text-lg">
             <Download className="h-5 w-5" />
             Download Now
           </a>
-          <a href="#" className="inline-flex items-center gap-2 px-8 py-4 border-2 border-primary text-primary rounded-full font-semibold hover:bg-primary hover:text-primary-foreground transition-colors text-lg">
+          <a href="/partner" className="inline-flex items-center gap-2 px-8 py-4 border-2 border-primary text-primary rounded-full font-semibold hover:bg-primary hover:text-primary-foreground transition-colors text-lg">
             Become a Delivery Partner
           </a>
         </div>
