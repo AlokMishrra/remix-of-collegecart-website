@@ -10,7 +10,7 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="CollegeCart" className="h-10 object-contain" />
+          <img alt="CollegeCart" className="h-10 object-contain" src="/lovable-uploads/ba24234f-16b6-4d13-b623-b6c9e45d4a1e.png" />
         </Link>
 
         {/* Desktop nav */}
@@ -29,17 +29,17 @@ const Navbar = () => {
         </button>
       </div>
 
-      {menuOpen && (
-        <div className="md:hidden border-t border-border bg-background px-4 py-4 flex flex-col gap-3">
+      {menuOpen &&
+      <div className="md:hidden border-t border-border bg-background px-4 py-4 flex flex-col gap-3">
           <a href="https://collegecart.base44.app/" className="text-sm font-medium text-foreground">Sign In</a>
           <Link to="/partner" className="text-sm font-medium text-foreground" onClick={() => setMenuOpen(false)}>Partner With Us</Link>
           <Link to="/partner" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold text-center" onClick={() => setMenuOpen(false)}>
             Partner With Us
           </Link>
         </div>
-      )}
-    </nav>
-  );
+      }
+    </nav>);
+
 };
 
 export default Navbar;
