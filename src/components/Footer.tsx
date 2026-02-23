@@ -12,15 +12,15 @@ const Footer = () => {
             <ul className="space-y-2 text-sm opacity-80">
               <li><Link to="/" className="hover:opacity-100 transition-opacity">Home</Link></li>
               <li><Link to="/partner" className="hover:opacity-100 transition-opacity">Partner With Us</Link></li>
-              <li><a href="https://collegecart.base44.app/" className="hover:opacity-100 transition-opacity">Sign In</a></li>
+              <li><a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Sign In</a></li>
             </ul>
           </div>
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">Information</h4>
             <ul className="space-y-2 text-sm opacity-80">
-              <li><a href="#" className="hover:opacity-100 transition-opacity">Exchange & Returns</a></li>
-              <li><a href="#" className="hover:opacity-100 transition-opacity">Terms & Conditions</a></li>
-              <li><a href="#" className="hover:opacity-100 transition-opacity">Privacy Policy</a></li>
+              <li><Link to="/exchange-returns" className="hover:opacity-100 transition-opacity">Exchange & Returns</Link></li>
+              <li><Link to="/terms-conditions" className="hover:opacity-100 transition-opacity">Terms & Conditions</Link></li>
+              <li><Link to="/terms-conditions" className="hover:opacity-100 transition-opacity">Privacy Policy</Link></li>
             </ul>
           </div>
           <div>
