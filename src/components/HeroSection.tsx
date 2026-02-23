@@ -21,7 +21,7 @@ const HeroSection = () => {
               CollegeCart is your hostel-based instant delivery app for <strong className="text-foreground">students</strong>. Delivering everything from snacks, groceries to everyday essentials right to your hostel room, fast.
             </p>
             <div className="flex flex-wrap gap-4">
-              <a href="https://collegecart.base44.app/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold text-sm hover:bg-accent transition-colors shadow-lg">
+              <a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold text-sm hover:bg-accent transition-colors shadow-lg">
                 <Download className="h-4 w-4" />
                 Install App
               </a>
