@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      partner_applications: {
+        Row: {
+          city: string | null
+          college: string
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          message: string | null
+          phone: string
+          status: string
+          vehicle_type: string | null
+          year_of_study: string | null
+        }
+        Insert: {
+          city?: string | null
+          college: string
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          message?: string | null
+          phone: string
+          status?: string
+          vehicle_type?: string | null
+          year_of_study?: string | null
+        }
+        Update: {
+          city?: string | null
+          college?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          message?: string | null
+          phone?: string
+          status?: string
+          vehicle_type?: string | null
+          year_of_study?: string | null
+        }
+        Relationships: []
+      }
+      support_tickets: {
+        Row: {
+          created_at: string
+          description: string
+          email: string | null
+          id: string
+          name: string
+          phone: string | null
+          status: string
+          subject: string
+          ticket_type: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          email?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          status?: string
+          subject: string
+          ticket_type?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          email?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          status?: string
+          subject?: string
+          ticket_type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
