@@ -16,45 +16,110 @@ export type Database = {
     Tables: {
       partner_applications: {
         Row: {
+          aadhaar_doc_url: string | null
+          aadhaar_number: string | null
           city: string | null
           college: string
+          course: string | null
           created_at: string
           email: string | null
           full_name: string
           id: string
+          kyc_submitted: boolean
           message: string | null
+          pan_doc_url: string | null
+          pan_number: string | null
           phone: string
           status: string
+          updated_at: string
+          user_id: string
           vehicle_type: string | null
           year_of_study: string | null
         }
         Insert: {
+          aadhaar_doc_url?: string | null
+          aadhaar_number?: string | null
           city?: string | null
           college: string
+          course?: string | null
           created_at?: string
           email?: string | null
           full_name: string
           id?: string
+          kyc_submitted?: boolean
           message?: string | null
+          pan_doc_url?: string | null
+          pan_number?: string | null
           phone: string
           status?: string
+          updated_at?: string
+          user_id: string
           vehicle_type?: string | null
           year_of_study?: string | null
         }
         Update: {
+          aadhaar_doc_url?: string | null
+          aadhaar_number?: string | null
           city?: string | null
           college?: string
+          course?: string | null
           created_at?: string
           email?: string | null
           full_name?: string
           id?: string
+          kyc_submitted?: boolean
           message?: string | null
+          pan_doc_url?: string | null
+          pan_number?: string | null
           phone?: string
           status?: string
+          updated_at?: string
+          user_id?: string
           vehicle_type?: string | null
           year_of_study?: string | null
         }
         Relationships: []
+      }
+      partner_queries: {
+        Row: {
+          application_id: string
+          created_at: string
+          description: string
+          id: string
+          query_type: string
+          status: string
+          subject: string
+          user_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          description: string
+          id?: string
+          query_type?: string
+          status?: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          query_type?: string
+          status?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_queries_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "partner_applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       support_tickets: {
         Row: {
