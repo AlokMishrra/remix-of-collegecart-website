@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Partner from "./pages/Partner";
+import PartnerAuth from "./pages/PartnerAuth";
+import PartnerApply from "./pages/PartnerApply";
+import PartnerDashboard from "./pages/PartnerDashboard";
 import Support from "./pages/Support";
 import ExchangeReturns from "./pages/ExchangeReturns";
 import TermsConditions from "./pages/TermsConditions";
@@ -21,6 +24,9 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/partner" element={<Partner />} />
+          <Route path="/partner/auth" element={<PartnerAuth />} />
+          <Route path="/partner/apply" element={<PartnerApply />} />
+          <Route path="/partner/dashboard" element={<PartnerDashboard />} />
           <Route path="/support" element={<Support />} />
           <Route path="/exchange-returns" element={<ExchangeReturns />} />
           <Route path="/terms-conditions" element={<TermsConditions />} />
