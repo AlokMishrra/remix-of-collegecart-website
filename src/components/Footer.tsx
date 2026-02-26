@@ -12,6 +12,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm opacity-80">
               <li><Link to="/" className="hover:opacity-100 transition-opacity">Home</Link></li>
               <li><Link to="/partner" className="hover:opacity-100 transition-opacity">Partner With Us</Link></li>
+              <li><Link to="/support" className="hover:opacity-100 transition-opacity">Support / Help</Link></li>
               <li><a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Sign In</a></li>
             </ul>
           </div>
