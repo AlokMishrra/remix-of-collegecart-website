@@ -49,7 +49,7 @@ const Footer = () => {
 
         <div className="border-t border-primary-foreground/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="CollegeCart" className="h-8 brightness-0 invert object-contain" />
+            <img src="/lovable-uploads/ba24234f-16b6-4d13-b623-b6c9e45d4a1e.png" alt="CollegeCart" className="h-8 object-contain brightness-0 invert" />
           </Link>
           <p className="text-sm opacity-60">© 2025 CollegeCart. All rights reserved.</p>
         </div>
