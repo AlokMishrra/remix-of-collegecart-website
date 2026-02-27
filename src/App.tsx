@@ -11,6 +11,8 @@ import PartnerDashboard from "./pages/PartnerDashboard";
 import Support from "./pages/Support";
 import ExchangeReturns from "./pages/ExchangeReturns";
 import TermsConditions from "./pages/TermsConditions";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +32,8 @@ const App = () => (
           <Route path="/support" element={<Support />} />
           <Route path="/exchange-returns" element={<ExchangeReturns />} />
           <Route path="/terms-conditions" element={<TermsConditions />} />
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
