@@ -145,7 +145,7 @@ const AdminDashboard = () => {
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Shield className="h-6 w-6 text-primary" />
-            <h1 className="text-lg font-heading font-bold text-foreground">Admin Panel</h1>
+            <h1 className="text-lg font-heading font-bold text-foreground">CCA</h1>
           </div>
           <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2 rounded-full border border-border text-foreground hover:bg-secondary transition-colors text-sm">
             <LogOut className="h-4 w-4" /> Logout
