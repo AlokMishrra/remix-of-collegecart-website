@@ -36,7 +36,7 @@ const AdminLogin = () => {
         return;
       }
 
-      navigate("/admin/dashboard");
+      navigate("/cca/dashboard");
     } catch (err: any) {
       toast({ title: "Login Failed", description: err.message, variant: "destructive" });
     } finally {
