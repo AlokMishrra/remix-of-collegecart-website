@@ -13,6 +13,7 @@ import ExchangeReturns from "./pages/ExchangeReturns";
 import TermsConditions from "./pages/TermsConditions";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/partner/auth" element={<PartnerAuth />} />
           <Route path="/partner/apply" element={<PartnerApply />} />
           <Route path="/partner/dashboard" element={<PartnerDashboard />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/support" element={<Support />} />
           <Route path="/exchange-returns" element={<ExchangeReturns />} />
           <Route path="/terms-conditions" element={<TermsConditions />} />

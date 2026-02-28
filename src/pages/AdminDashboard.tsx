@@ -50,7 +50,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     const checkAdmin = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/admin"); return; }
+      if (!session) { navigate("/cca"); return; }
 
       const { data: roleData } = await supabase
         .from("user_roles" as any)
@@ -59,7 +59,7 @@ const AdminDashboard = () => {
         .eq("role", "admin")
         .maybeSingle();
 
-      if (!roleData) { navigate("/admin"); return; }
+      if (!roleData) { navigate("/cca"); return; }
       await loadData();
       setLoading(false);
     };
@@ -123,7 +123,7 @@ const AdminDashboard = () => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate("/admin");
+    navigate("/");
   };
 
   if (loading) return (

@@ -148,11 +148,8 @@ const PartnerApply = () => {
         updated_at: new Date().toISOString(),
       } as any).eq("id", applicationId);
 
-      // Also send WhatsApp notification
-      const text = `🚀 *New Partner KYC Submitted - CollegeCart*%0A%0A👤 *Name:* ${encodeURIComponent(basicForm.fullName)}%0A📞 *Phone:* ${encodeURIComponent(basicForm.phone)}%0A🏫 *College:* ${encodeURIComponent(basicForm.college)}%0A📋 *Aadhaar:* ${encodeURIComponent(kycForm.aadhaarNumber)}%0A💳 *PAN:* ${encodeURIComponent(kycForm.panNumber)}%0A%0A⏳ *Status:* UNDER REVIEW`;
-      window.open(`https://wa.me/91724831650?text=${text}`, "_blank");
-
       setStep(3);
+      toast({ title: "KYC Submitted Successfully!", description: "Your documents are now under review." });
     } catch (err: any) {
       toast({ title: "Error uploading KYC", description: err.message, variant: "destructive" });
     } finally {

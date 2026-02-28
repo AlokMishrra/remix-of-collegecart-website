@@ -61,12 +61,6 @@ const AdminLogin = () => {
           <p className="text-sm text-muted-foreground mt-1">CollegeCart Admin — Sign in with your credentials</p>
         </div>
 
-        <div className="mb-4 p-3 rounded-lg bg-muted border border-border text-xs text-muted-foreground">
-          <p className="font-semibold mb-1">Demo Credentials:</p>
-          <p>Email: <span className="font-mono text-foreground">admin@collegecarts.in</span></p>
-          <p>Password: <span className="font-mono text-foreground">admin123</span></p>
-        </div>
-
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">Email</label>
