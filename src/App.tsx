@@ -32,8 +32,8 @@ const App = () => (
           <Route path="/support" element={<Support />} />
           <Route path="/exchange-returns" element={<ExchangeReturns />} />
           <Route path="/terms-conditions" element={<TermsConditions />} />
-          <Route path="/admin" element={<AdminLogin />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/cca" element={<AdminLogin />} />
+          <Route path="/cca/dashboard" element={<AdminDashboard />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
