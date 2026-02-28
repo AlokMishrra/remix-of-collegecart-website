@@ -42,7 +42,7 @@ const Footer = () => {
             <h4 className="font-heading font-bold text-lg mb-4">Contact Us</h4>
             <ul className="space-y-2 text-sm opacity-80">
               <li><a href="mailto:contact@collegecarts.in" className="hover:opacity-100">contact@collegecarts.in</a></li>
-              <li><a href="tel:+91724831650" className="hover:opacity-100">📞 +91 724831650</a></li>
+              <li><a href="tel:+917248316506" className="hover:opacity-100">📞 +91 7248316506</a></li>
             </ul>
           </div>
         </div>
