@@ -16,8 +16,6 @@ const Navbar = () => {
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
           <a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Sign In</a>
-          <span className="text-border">|</span>
-          <Link to="/partner" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Partner With Us</Link>
           <Link to="/partner" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-accent transition-colors">
             Partner With Us
           </Link>
@@ -32,7 +30,6 @@ const Navbar = () => {
       {menuOpen &&
       <div className="md:hidden border-t border-border bg-background px-4 py-4 flex flex-col gap-3">
           <a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-foreground">Sign In</a>
-          <Link to="/partner" className="text-sm font-medium text-foreground" onClick={() => setMenuOpen(false)}>Partner With Us</Link>
           <Link to="/partner" className="px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold text-center" onClick={() => setMenuOpen(false)}>
             Partner With Us
           </Link>

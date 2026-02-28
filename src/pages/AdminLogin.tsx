@@ -57,8 +57,8 @@ const AdminLogin = () => {
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
             <Shield className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Admin Panel</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in with your admin credentials</p>
+          <h1 className="text-2xl font-heading font-bold text-foreground">CCA</h1>
+          <p className="text-sm text-muted-foreground mt-1">CollegeCart Admin — Sign in with your credentials</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
