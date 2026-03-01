@@ -28,20 +28,40 @@ const AdminLogin = () => {
     e.preventDefault();
     setLoading(true);
 
-    try {
-      // Clear any stale local session before attempting a fresh sign-in
-      await supabase.auth.signOut({ scope: "local" });
+    const signInWithRetryAndTimeout = async (maxAttempts = 2) => {
+      let lastError: any = null;
 
-      let loginAttempt = await supabase.auth.signInWithPassword({ email, password });
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const result = await Promise.race([
+            supabase.auth.signInWithPassword({ email, password }),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error("Request timeout")), 12000)
+            ),
+          ]);
 
-      // Retry once for transient network failures
-      if (loginAttempt.error?.message?.toLowerCase().includes("failed to fetch")) {
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        loginAttempt = await supabase.auth.signInWithPassword({ email, password });
+          if (result.error) throw result.error;
+          return result.data;
+        } catch (err: any) {
+          lastError = err;
+          const message = String(err?.message || "").toLowerCase();
+          const canRetry = message.includes("failed to fetch") || message.includes("timeout");
+
+          if (attempt < maxAttempts && canRetry) {
+            await new Promise((resolve) => setTimeout(resolve, 700));
+            continue;
+          }
+        }
       }
 
-      if (loginAttempt.error) throw loginAttempt.error;
-      const authData = loginAttempt.data;
+      throw lastError || new Error("Unable to sign in.");
+    };
+
+    try {
+      // Clear any stale local session before attempting a fresh sign-in
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+
+      const authData = await signInWithRetryAndTimeout();
 
       // Check admin role
       const { data: roleData } = await supabase
@@ -60,9 +80,10 @@ const AdminLogin = () => {
 
       navigate("/cca/dashboard");
     } catch (err: any) {
+      const message = String(err?.message || "").toLowerCase();
       const description =
-        err?.message?.toLowerCase?.().includes("failed to fetch")
-          ? "Connection issue detected. Please refresh once and try again."
+        message.includes("failed to fetch") || message.includes("timeout")
+          ? "Network issue: login request timed out. Please try once again."
           : err?.message || "Unable to sign in.";
 
       toast({ title: "Login Failed", description, variant: "destructive" });
