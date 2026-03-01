@@ -2,11 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Shield, LogOut, Users, TicketCheck, MessageSquare, Loader2,
-  CheckCircle2, XCircle, Clock, AlertCircle, Eye, ChevronDown, ChevronUp,
-  FileText, Download, FilePlus, Send, X, FileCheck, RefreshCw
+  CheckCircle2, XCircle, Clock, AlertCircle, Eye, ChevronDown, ChevronUp, FileText, Download
 } from "lucide-react";
 
 type Tab = "applications" | "tickets" | "queries";
@@ -35,8 +34,6 @@ const statusColor: Record<string, string> = {
   in_progress: "bg-blue-50 text-blue-700 border-blue-200",
   resolved: "bg-green-50 text-green-700 border-green-200",
   closed: "bg-muted text-muted-foreground border-border",
-  submitted: "bg-purple-50 text-purple-700 border-purple-200",
-  accepted: "bg-green-50 text-green-700 border-green-200",
 };
 
 const AdminDashboard = () => {
@@ -49,13 +46,6 @@ const AdminDashboard = () => {
   const [queries, setQueries] = useState<any[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [kycImages, setKycImages] = useState<Record<string, { aadhaar?: string; pan?: string }>>({});
-
-  // Document request state
-  const [docRequests, setDocRequests] = useState<Record<string, any[]>>({});
-  const [showDocRequestForm, setShowDocRequestForm] = useState<string | null>(null);
-  const [docRequestForm, setDocRequestForm] = useState({ title: "", description: "" });
-  const [submittingDocReq, setSubmittingDocReq] = useState(false);
-  const [docImages, setDocImages] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -85,63 +75,6 @@ const AdminDashboard = () => {
     setApplications((appsRes.data as any[]) || []);
     setTickets((ticketsRes.data as any[]) || []);
     setQueries((queriesRes.data as any[]) || []);
-  };
-
-  const loadDocRequests = async (applicationId: string) => {
-    if (docRequests[applicationId]) return;
-    const { data } = await (supabase as any)
-      .from("document_requests")
-      .select("*")
-      .eq("application_id", applicationId)
-      .order("created_at", { ascending: false });
-    setDocRequests(prev => ({ ...prev, [applicationId]: data || [] }));
-  };
-
-  const submitDocRequest = async (app: any) => {
-    if (!docRequestForm.title.trim() || !docRequestForm.description.trim()) {
-      toast({ title: "Please fill all fields", variant: "destructive" });
-      return;
-    }
-    setSubmittingDocReq(true);
-    try {
-      const { data, error } = await (supabase as any).from("document_requests").insert({
-        application_id: app.id,
-        partner_user_id: app.user_id,
-        request_title: docRequestForm.title.trim(),
-        request_description: docRequestForm.description.trim(),
-      }).select().single();
-      if (error) throw error;
-      setDocRequests(prev => ({
-        ...prev,
-        [app.id]: [data, ...(prev[app.id] || [])],
-      }));
-      setDocRequestForm({ title: "", description: "" });
-      setShowDocRequestForm(null);
-      toast({ title: "Document request sent!", description: "Partner will see it on their dashboard." });
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    } finally {
-      setSubmittingDocReq(false);
-    }
-  };
-
-  const loadSubmittedDoc = async (req: any) => {
-    if (docImages[req.id] || !req.submitted_doc_url) return;
-    const { data } = await supabase.storage.from("partner-docs").createSignedUrl(req.submitted_doc_url, 300);
-    if (data) setDocImages(prev => ({ ...prev, [req.id]: data.signedUrl }));
-  };
-
-  const updateDocRequestStatus = async (reqId: string, appId: string, status: string) => {
-    const { error } = await (supabase as any)
-      .from("document_requests")
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq("id", reqId);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-    setDocRequests(prev => ({
-      ...prev,
-      [appId]: (prev[appId] || []).map(r => r.id === reqId ? { ...r, status } : r),
-    }));
-    toast({ title: `Document request ${status}` });
   };
 
   const updateApplicationStatus = async (id: string, status: string) => {
@@ -185,7 +118,6 @@ const AdminDashboard = () => {
     } else {
       setExpandedId(app.id);
       if (app.kyc_submitted) loadKycImages(app);
-      loadDocRequests(app.id);
     }
   };
 
@@ -269,8 +201,6 @@ const AdminDashboard = () => {
               ) : applications.map(app => {
                 const isExpanded = expandedId === app.id;
                 const SIcon = statusIcon[app.status] || Clock;
-                const appDocRequests = docRequests[app.id] || [];
-                const pendingDocCount = appDocRequests.filter(r => r.status === "submitted").length;
                 return (
                   <motion.div
                     key={app.id}
@@ -290,11 +220,6 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        {pendingDocCount > 0 && (
-                          <span className="text-xs px-2 py-1 rounded-full bg-purple-100 text-purple-700 border border-purple-200 font-medium">
-                            {pendingDocCount} doc{pendingDocCount > 1 ? "s" : ""} submitted
-                          </span>
-                        )}
                         <span className={`text-xs px-2 py-1 rounded-full border font-medium ${statusColor[app.status] || ""}`}>
                           {app.status}
                         </span>
@@ -304,7 +229,6 @@ const AdminDashboard = () => {
 
                     {isExpanded && (
                       <div className="border-t border-border p-4 space-y-4">
-                        {/* Basic Info */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                           <div><span className="text-muted-foreground">Name:</span> <span className="font-medium text-foreground">{app.full_name}</span></div>
                           <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium text-foreground">{app.phone}</span></div>
@@ -360,131 +284,6 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                         )}
-
-                        {/* ─── Document Requests Section ─── */}
-                        <div className="border border-border rounded-xl p-4 space-y-3 bg-secondary/10">
-                          <div className="flex items-center justify-between">
-                            <h4 className="font-semibold text-foreground flex items-center gap-2">
-                              <FilePlus className="h-4 w-4 text-primary" /> Document Requests
-                            </h4>
-                            <button
-                              onClick={() => setShowDocRequestForm(showDocRequestForm === app.id ? null : app.id)}
-                              className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-accent transition-colors"
-                            >
-                              {showDocRequestForm === app.id ? <X className="h-3 w-3" /> : <FilePlus className="h-3 w-3" />}
-                              {showDocRequestForm === app.id ? "Cancel" : "Request Document"}
-                            </button>
-                          </div>
-
-                          <AnimatePresence>
-                            {showDocRequestForm === app.id && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="bg-card rounded-lg p-3 border border-border space-y-3"
-                              >
-                                <div>
-                                  <label className="block text-xs font-medium text-foreground mb-1">Document Title</label>
-                                  <input
-                                    type="text"
-                                    value={docRequestForm.title}
-                                    onChange={e => setDocRequestForm({ ...docRequestForm, title: e.target.value })}
-                                    placeholder="e.g. Clearance Certificate, Vehicle RC, etc."
-                                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-xs font-medium text-foreground mb-1">Instructions for Partner</label>
-                                  <textarea
-                                    value={docRequestForm.description}
-                                    onChange={e => setDocRequestForm({ ...docRequestForm, description: e.target.value })}
-                                    rows={2}
-                                    placeholder="Describe exactly what document to upload and any requirements..."
-                                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
-                                  />
-                                </div>
-                                <button
-                                  onClick={() => submitDocRequest(app)}
-                                  disabled={submittingDocReq}
-                                  className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full text-xs font-semibold hover:bg-accent transition-colors disabled:opacity-50"
-                                >
-                                  {submittingDocReq ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                                  {submittingDocReq ? "Sending..." : "Send Request to Partner"}
-                                </button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-
-                          {appDocRequests.length === 0 ? (
-                            <p className="text-xs text-muted-foreground text-center py-2">No document requests sent yet.</p>
-                          ) : (
-                            <div className="space-y-2">
-                              {appDocRequests.map((req: any) => (
-                                <div key={req.id} className="bg-card border border-border rounded-lg p-3 space-y-2">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                      <p className="text-sm font-semibold text-foreground">{req.request_title}</p>
-                                      <p className="text-xs text-muted-foreground mt-0.5">{req.request_description}</p>
-                                    </div>
-                                    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 ${statusColor[req.status] || "bg-muted text-muted-foreground border-border"}`}>
-                                      {req.status}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs text-muted-foreground">{new Date(req.created_at).toLocaleDateString()}</p>
-
-                                  {/* Submitted Doc Preview */}
-                                  {req.status === "submitted" && req.submitted_doc_url && (
-                                    <div className="pt-2 border-t border-border">
-                                      <p className="text-xs font-medium text-foreground mb-2 flex items-center gap-1">
-                                        <FileCheck className="h-3 w-3 text-purple-600" /> Partner submitted a document
-                                      </p>
-                                      {!docImages[req.id] && (
-                                        <button
-                                          onClick={() => loadSubmittedDoc(req)}
-                                          className="text-xs text-primary hover:underline flex items-center gap-1"
-                                        >
-                                          <Eye className="h-3 w-3" /> Load Document
-                                        </button>
-                                      )}
-                                      {docImages[req.id] && (
-                                        <div>
-                                          <img src={docImages[req.id]} alt="Submitted doc" className="rounded-lg border border-border w-full max-h-48 object-contain bg-secondary/30" />
-                                          <a href={docImages[req.id]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary mt-1 hover:underline">
-                                            <Download className="h-3 w-3" /> View Full
-                                          </a>
-                                        </div>
-                                      )}
-                                      <div className="flex gap-2 mt-2">
-                                        <button
-                                          onClick={() => updateDocRequestStatus(req.id, app.id, "accepted")}
-                                          className="text-xs px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 font-medium transition-colors"
-                                        >
-                                          ✓ Accept
-                                        </button>
-                                        <button
-                                          onClick={() => updateDocRequestStatus(req.id, app.id, "rejected")}
-                                          className="text-xs px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-medium transition-colors"
-                                        >
-                                          ✕ Reject
-                                        </button>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {req.status === "rejected" && (
-                                    <button
-                                      onClick={() => updateDocRequestStatus(req.id, app.id, "pending")}
-                                      className="text-xs flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors"
-                                    >
-                                      <RefreshCw className="h-3 w-3" /> Ask to resubmit
-                                    </button>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
 
                         {/* Status Update */}
                         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">

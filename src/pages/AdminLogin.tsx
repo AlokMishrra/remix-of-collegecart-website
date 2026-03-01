@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -13,55 +13,13 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const clearBrokenSession = async () => {
-      const { error } = await supabase.auth.getSession();
-      if (error) {
-        await supabase.auth.signOut({ scope: "local" });
-      }
-    };
-
-    void clearBrokenSession();
-  }, []);
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const signInWithRetryAndTimeout = async (maxAttempts = 2) => {
-      let lastError: any = null;
-
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          const result = await Promise.race([
-            supabase.auth.signInWithPassword({ email, password }),
-            new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error("Request timeout")), 12000)
-            ),
-          ]);
-
-          if (result.error) throw result.error;
-          return result.data;
-        } catch (err: any) {
-          lastError = err;
-          const message = String(err?.message || "").toLowerCase();
-          const canRetry = message.includes("failed to fetch") || message.includes("timeout");
-
-          if (attempt < maxAttempts && canRetry) {
-            await new Promise((resolve) => setTimeout(resolve, 700));
-            continue;
-          }
-        }
-      }
-
-      throw lastError || new Error("Unable to sign in.");
-    };
-
     try {
-      // Clear any stale local session before attempting a fresh sign-in
-      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-
-      const authData = await signInWithRetryAndTimeout();
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      if (authError) throw authError;
 
       // Check admin role
       const { data: roleData } = await supabase
@@ -80,13 +38,7 @@ const AdminLogin = () => {
 
       navigate("/cca/dashboard");
     } catch (err: any) {
-      const message = String(err?.message || "").toLowerCase();
-      const description =
-        message.includes("failed to fetch") || message.includes("timeout")
-          ? "Network issue: login request timed out. Please try once again."
-          : err?.message || "Unable to sign in.";
-
-      toast({ title: "Login Failed", description, variant: "destructive" });
+      toast({ title: "Login Failed", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }

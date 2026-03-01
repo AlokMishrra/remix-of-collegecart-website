@@ -14,53 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      document_requests: {
-        Row: {
-          application_id: string
-          created_at: string
-          id: string
-          partner_user_id: string
-          request_description: string
-          request_title: string
-          status: string
-          submitted_at: string | null
-          submitted_doc_url: string | null
-          updated_at: string
-        }
-        Insert: {
-          application_id: string
-          created_at?: string
-          id?: string
-          partner_user_id: string
-          request_description: string
-          request_title: string
-          status?: string
-          submitted_at?: string | null
-          submitted_doc_url?: string | null
-          updated_at?: string
-        }
-        Update: {
-          application_id?: string
-          created_at?: string
-          id?: string
-          partner_user_id?: string
-          request_description?: string
-          request_title?: string
-          status?: string
-          submitted_at?: string | null
-          submitted_doc_url?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "document_requests_application_id_fkey"
-            columns: ["application_id"]
-            isOneToOne: false
-            referencedRelation: "partner_applications"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       partner_applications: {
         Row: {
           aadhaar_doc_url: string | null
