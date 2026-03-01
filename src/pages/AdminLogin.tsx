@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -13,13 +13,35 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    const clearBrokenSession = async () => {
+      const { error } = await supabase.auth.getSession();
+      if (error) {
+        await supabase.auth.signOut({ scope: "local" });
+      }
+    };
+
+    void clearBrokenSession();
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) throw authError;
+      // Clear any stale local session before attempting a fresh sign-in
+      await supabase.auth.signOut({ scope: "local" });
+
+      let loginAttempt = await supabase.auth.signInWithPassword({ email, password });
+
+      // Retry once for transient network failures
+      if (loginAttempt.error?.message?.toLowerCase().includes("failed to fetch")) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        loginAttempt = await supabase.auth.signInWithPassword({ email, password });
+      }
+
+      if (loginAttempt.error) throw loginAttempt.error;
+      const authData = loginAttempt.data;
 
       // Check admin role
       const { data: roleData } = await supabase
@@ -38,7 +60,12 @@ const AdminLogin = () => {
 
       navigate("/cca/dashboard");
     } catch (err: any) {
-      toast({ title: "Login Failed", description: err.message, variant: "destructive" });
+      const description =
+        err?.message?.toLowerCase?.().includes("failed to fetch")
+          ? "Connection issue detected. Please refresh once and try again."
+          : err?.message || "Unable to sign in.";
+
+      toast({ title: "Login Failed", description, variant: "destructive" });
     } finally {
       setLoading(false);
     }
