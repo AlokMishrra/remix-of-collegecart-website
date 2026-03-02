@@ -1,11 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Clock, CheckCircle2, XCircle, AlertCircle, Send, LogOut, Loader2, TicketCheck, User } from "lucide-react";
+import {
+  Clock, CheckCircle2, XCircle, AlertCircle, Send, LogOut, Loader2,
+  TicketCheck, User, FileText, Upload, ExternalLink, FilePlus, RefreshCw, Eye
+} from "lucide-react";
 
 const statusConfig: Record<string, { label: string; color: string; icon: any; description: string }> = {
   pending: { label: "Pending", color: "text-yellow-600 bg-yellow-50 border-yellow-200", icon: Clock, description: "Your basic details are saved. Please complete KYC to proceed." },
@@ -14,15 +17,30 @@ const statusConfig: Record<string, { label: string; color: string; icon: any; de
   rejected: { label: "Rejected", color: "text-red-600 bg-red-50 border-red-200", icon: XCircle, description: "Unfortunately your application was not approved. Please contact support for details." },
 };
 
+const docRequestStatusColor: Record<string, string> = {
+  pending: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  submitted: "bg-purple-50 text-purple-700 border-purple-200",
+  accepted: "bg-green-50 text-green-700 border-green-200",
+  rejected: "bg-red-50 text-red-700 border-red-200",
+};
+
 const PartnerDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [application, setApplication] = useState<any>(null);
   const [queries, setQueries] = useState<any[]>([]);
+  const [docRequests, setDocRequests] = useState<any[]>([]);
   const [showQueryForm, setShowQueryForm] = useState(false);
   const [queryForm, setQueryForm] = useState({ subject: "", description: "", query_type: "activation" });
   const [submittingQuery, setSubmittingQuery] = useState(false);
+
+  // Document upload state
+  const [uploadingDocId, setUploadingDocId] = useState<string | null>(null);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docPreview, setDocPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeUploadReqId, setActiveUploadReqId] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -38,12 +56,21 @@ const PartnerDashboard = () => {
       if (!app) { navigate("/partner/apply"); return; }
       setApplication(app);
 
-      const { data: q } = await (supabase as any)
-        .from("partner_queries")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: false });
-      setQueries(q || []);
+      const [qRes, docRes] = await Promise.all([
+        (supabase as any)
+          .from("partner_queries")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("document_requests")
+          .select("*")
+          .eq("partner_user_id", session.user.id)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      setQueries(qRes.data || []);
+      setDocRequests(docRes.data || []);
       setLoading(false);
     };
     load();
@@ -76,6 +103,58 @@ const PartnerDashboard = () => {
     }
   };
 
+  const handleFileSelect = (reqId: string, file: File) => {
+    setDocFile(file);
+    setActiveUploadReqId(reqId);
+    const reader = new FileReader();
+    reader.onloadend = () => setDocPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const clearFileSelection = () => {
+    setDocFile(null);
+    setDocPreview(null);
+    setActiveUploadReqId(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const submitDocument = async (req: any) => {
+    if (!docFile) return;
+    setUploadingDocId(req.id);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const ext = docFile.name.split(".").pop();
+      const path = `${session!.user.id}/${req.id}_${Date.now()}.${ext}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from("partner-docs")
+        .upload(path, docFile, { upsert: true });
+      if (uploadErr) throw uploadErr;
+
+      const { error: updateErr } = await (supabase as any)
+        .from("document_requests")
+        .update({
+          submitted_doc_url: path,
+          submitted_at: new Date().toISOString(),
+          status: "submitted",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", req.id);
+      if (updateErr) throw updateErr;
+
+      setDocRequests(prev => prev.map(r => r.id === req.id
+        ? { ...r, submitted_doc_url: path, status: "submitted", submitted_at: new Date().toISOString() }
+        : r
+      ));
+      clearFileSelection();
+      toast({ title: "Document submitted!", description: "Admin will review it shortly." });
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUploadingDocId(null);
+    }
+  };
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/partner");
@@ -89,7 +168,10 @@ const PartnerDashboard = () => {
 
   const status = statusConfig[application?.status] || statusConfig.pending;
   const StatusIcon = status.icon;
+  const isApproved = application?.status === "approved";
   const inputClass = "w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors";
+
+  const pendingDocRequests = docRequests.filter(r => r.status === "pending" || r.status === "rejected");
 
   return (
     <div className="min-h-screen bg-background font-body">
@@ -120,7 +202,7 @@ const PartnerDashboard = () => {
           >
             <div className="flex items-start gap-4">
               <StatusIcon className="h-10 w-10 shrink-0 mt-1" />
-              <div>
+              <div className="flex-1">
                 <h2 className="text-xl font-bold mb-1">Application Status: {status.label}</h2>
                 <p className="text-sm opacity-80">{status.description}</p>
                 {application?.status === "under_review" && (
@@ -130,12 +212,183 @@ const PartnerDashboard = () => {
             </div>
           </motion.div>
 
+          {/* ─── Access Delivery Portal ─── */}
+          {isApproved && (
+            <motion.div
+              className="rounded-2xl p-6 border-2 border-green-300 bg-gradient-to-r from-green-50 to-emerald-50"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 }}
+            >
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-green-800 flex items-center gap-2">
+                    <CheckCircle2 className="h-6 w-6" />
+                    You're Activated!
+                  </h2>
+                  <p className="text-sm text-green-700 mt-1">
+                    Your partner account is live. Open the Delivery Portal to start managing your orders.
+                  </p>
+                </div>
+                <a
+                  href="https://collegecart.base44.app/Delivery"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-full font-bold text-sm hover:bg-green-700 transition-colors shadow-lg shadow-green-200 whitespace-nowrap"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Access Delivery Portal
+                </a>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ─── Document Requests from Admin ─── */}
+          {docRequests.length > 0 && (
+            <motion.div
+              className="bg-card rounded-2xl p-6 border border-border shadow-sm"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <FilePlus className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-bold text-foreground">Documents Requested by Admin</h3>
+                {pendingDocRequests.length > 0 && (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 font-medium">
+                    {pendingDocRequests.length} action{pendingDocRequests.length > 1 ? "s" : ""} needed
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-4">
+                {docRequests.map((req: any) => (
+                  <div key={req.id} className={`rounded-xl border p-4 space-y-3 ${req.status === "pending" || req.status === "rejected" ? "border-orange-300 bg-orange-50/50" : "border-border bg-secondary/10"}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-foreground flex items-center gap-1.5">
+                          <FileText className="h-4 w-4 text-primary shrink-0" />
+                          {req.request_title}
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">{req.request_description}</p>
+                        <p className="text-xs text-muted-foreground mt-1">Requested: {new Date(req.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <span className={`text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 ${docRequestStatusColor[req.status] || ""}`}>
+                        {req.status === "submitted" ? "Under Review" : req.status.charAt(0).toUpperCase() + req.status.slice(1)}
+                      </span>
+                    </div>
+
+                    {/* Resubmit note */}
+                    {req.status === "rejected" && (
+                      <div className="flex items-center gap-2 p-2 bg-red-50 rounded-lg border border-red-200">
+                        <RefreshCw className="h-4 w-4 text-red-600 shrink-0" />
+                        <p className="text-xs text-red-700 font-medium">Admin has asked you to resubmit this document. Please upload a new file below.</p>
+                      </div>
+                    )}
+
+                    {/* Upload area — visible when pending or rejected */}
+                    {(req.status === "pending" || req.status === "rejected") && (
+                      <div className="space-y-2">
+                        {activeUploadReqId !== req.id ? (
+                          <button
+                            onClick={() => {
+                              setActiveUploadReqId(req.id);
+                              setDocFile(null);
+                              setDocPreview(null);
+                            }}
+                            className="flex items-center gap-2 w-full px-4 py-3 border-2 border-dashed border-primary/40 rounded-xl text-sm text-primary font-medium hover:border-primary hover:bg-primary/5 transition-colors"
+                          >
+                            <Upload className="h-4 w-4" />
+                            Click to upload {req.request_title}
+                          </button>
+                        ) : (
+                          <AnimatePresence>
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="space-y-3"
+                            >
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*,application/pdf"
+                                className="hidden"
+                                id={`file-input-${req.id}`}
+                                onChange={e => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleFileSelect(req.id, f);
+                                }}
+                              />
+                              {!docFile || activeUploadReqId !== req.id ? (
+                                <label
+                                  htmlFor={`file-input-${req.id}`}
+                                  className="flex items-center gap-2 w-full px-4 py-3 border-2 border-dashed border-primary/40 rounded-xl text-sm text-primary font-medium hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer"
+                                >
+                                  <Upload className="h-4 w-4" />
+                                  Select file (image or PDF)
+                                </label>
+                              ) : (
+                                <div className="space-y-3">
+                                  {docPreview && docFile.type.startsWith("image/") && (
+                                    <img src={docPreview} alt="Preview" className="rounded-lg border border-border w-full max-h-48 object-contain bg-secondary/30" />
+                                  )}
+                                  {docFile && !docFile.type.startsWith("image/") && (
+                                    <div className="flex items-center gap-2 p-3 bg-secondary/20 rounded-lg border border-border">
+                                      <FileText className="h-5 w-5 text-primary" />
+                                      <span className="text-sm text-foreground font-medium">{docFile.name}</span>
+                                    </div>
+                                  )}
+                                  <div className="flex gap-2">
+                                    <button
+                                      onClick={() => submitDocument(req)}
+                                      disabled={uploadingDocId === req.id}
+                                      className="flex items-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-semibold hover:bg-accent transition-colors disabled:opacity-50"
+                                    >
+                                      {uploadingDocId === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                      {uploadingDocId === req.id ? "Uploading..." : "Submit Document"}
+                                    </button>
+                                    <button
+                                      onClick={clearFileSelection}
+                                      className="px-4 py-2 border border-border rounded-full text-sm text-muted-foreground hover:bg-secondary transition-colors"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </motion.div>
+                          </AnimatePresence>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Already submitted */}
+                    {req.status === "submitted" && (
+                      <div className="flex items-center gap-2 text-xs text-purple-700">
+                        <Eye className="h-3.5 w-3.5" />
+                        Document submitted on {new Date(req.submitted_at).toLocaleDateString()} — awaiting admin review
+                      </div>
+                    )}
+
+                    {/* Accepted */}
+                    {req.status === "accepted" && (
+                      <div className="flex items-center gap-2 text-xs text-green-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Document accepted by admin ✓
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
           {/* Application Details */}
           <motion.div
             className="bg-card rounded-2xl p-6 border border-border shadow-sm"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ delay: 0.15 }}
           >
             <div className="flex items-center gap-2 mb-4">
               <User className="h-5 w-5 text-primary" />

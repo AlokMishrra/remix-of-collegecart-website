@@ -18,8 +18,6 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      // Clear any stale session first
-      await supabase.auth.signOut();
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
 
