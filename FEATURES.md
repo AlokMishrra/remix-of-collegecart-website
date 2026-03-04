@@ -1,36 +1,52 @@
 # CollegeCart - Features
 
-## 🏠 Landing Page
-- Hero section with app download CTA
-- "How It Works" explainer section
-- "Why Choose CollegeCart" benefits section
-- Supported colleges listing
-- Download CTA with app store links
-- Responsive navbar with mobile menu
+## Project info
 
-## 🤝 Partner System
-- **Partner Registration** (`/partner`) — Information page for potential delivery partners
-- **Partner Auth** (`/partner/auth`) — Signup & login for partners
-- **Partner Application** (`/partner/apply`) — Multi-step application form with KYC document upload (PAN, Aadhaar)
+**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+
+## Landing Page
+
+The landing page includes the following sections:
+
+- **Hero Section** — App download CTA with "Install App" and "Become a Partner" buttons
+- **How It Works** — Step-by-step explainer section
+- **Why Choose CollegeCart** — Benefits and value proposition
+- **Supported Colleges** — List of colleges where CollegeCart operates
+- **Download CTA** — App store download links
+- **Responsive Navbar** — Mobile-friendly navigation with hamburger menu
+
+## Partner System
+
+CollegeCart has a full partner onboarding flow:
+
+- **Partner Info Page** (`/partner`) — Information page for potential delivery partners
+- **Partner Auth** (`/partner/auth`) — Signup, login, and forgot password for partners
+- **Partner Application** (`/partner/apply`) — Multi-step form with KYC document upload (PAN, Aadhaar)
 - **Partner Dashboard** (`/partner/dashboard`) — Dashboard for approved partners to manage deliveries and raise queries
-- **Forgot Password** — Password reset flow via email for partners
+- **Password Reset** (`/reset-password`) — Password recovery flow via email
 
-## 🔐 CCA (CollegeCart Admin)
+## CCA (CollegeCart Admin)
+
+Admin panel for managing the platform:
+
 - **CCA Login** (`/cca`) — Secure admin login page
-- **CCA Dashboard** (`/cca/dashboard`) — Admin dashboard to manage partner applications, document requests, and support tickets
-- Logout redirects to home page
+- **CCA Dashboard** (`/cca/dashboard`) — Manage partner applications, document requests, and support tickets
+- Admin logout redirects to home page
 
-## 📞 Support
-- **Support Page** (`/support`) — Contact form for users to submit support tickets
+## Support & Policies
+
+- **Support Page** (`/support`) — Contact form for submitting support tickets
 - **Exchange & Returns** (`/exchange-returns`) — Policy page for exchanges and returns
-
-## 📄 Legal
 - **Terms & Conditions** (`/terms`) — Full terms and conditions page
 
-## 💳 Payments
-- Razorpay integration for payments (Book Pani Puri button)
+## Payments
 
-## 🗄️ Backend (Lovable Cloud)
+- Razorpay integration for payments
+
+## Backend (Lovable Cloud)
+
+The backend is powered by Lovable Cloud and includes:
+
 - **partner_applications** — Stores partner signup data and KYC status
 - **document_requests** — Admin-initiated document requests for partners
 - **partner_queries** — Partner-raised support queries
@@ -39,11 +55,16 @@
 - Row-Level Security (RLS) policies on all tables
 - Edge function for admin seeding
 
-## 🛠️ Tech Stack
-- React 18 + TypeScript
+## What technologies are used for this project?
+
+This project is built with:
+
 - Vite
-- Tailwind CSS + shadcn/ui
-- Framer Motion (animations)
+- TypeScript
+- React
+- shadcn-ui
+- Tailwind CSS
+- Framer Motion
 - React Router v6
 - TanStack React Query
 - Supabase (auth, database, storage, edge functions)
