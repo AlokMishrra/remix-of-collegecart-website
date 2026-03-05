@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, LogOut, Users, TicketCheck, MessageSquare, Loader2,
   CheckCircle2, XCircle, Clock, AlertCircle, Eye, ChevronDown, ChevronUp,
-  FileText, Download, FilePlus, Send, X, FileCheck, RefreshCw
+  FileText, Download, FilePlus, Send, X, FileCheck, RefreshCw, HelpCircle, Key, Mail
 } from "lucide-react";
 
 type Tab = "applications" | "tickets" | "queries";
@@ -56,6 +56,16 @@ const AdminDashboard = () => {
   const [docRequestForm, setDocRequestForm] = useState({ title: "", description: "" });
   const [submittingDocReq, setSubmittingDocReq] = useState(false);
   const [docImages, setDocImages] = useState<Record<string, string>>({});
+
+  // Clarification request state
+  const [showClarificationForm, setShowClarificationForm] = useState<string | null>(null);
+  const [clarificationMessage, setClarificationMessage] = useState("");
+  const [submittingClarification, setSubmittingClarification] = useState(false);
+
+  // Credentials state
+  const [showCredentialsForm, setShowCredentialsForm] = useState<string | null>(null);
+  const [credentialsForm, setCredentialsForm] = useState({ username: "", password: "" });
+  const [submittingCredentials, setSubmittingCredentials] = useState(false);
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -142,6 +152,93 @@ const AdminDashboard = () => {
       [appId]: (prev[appId] || []).map(r => r.id === reqId ? { ...r, status } : r),
     }));
     toast({ title: `Document request ${status}` });
+  };
+
+  const submitClarificationRequest = async (app: any) => {
+    if (!clarificationMessage.trim()) {
+      toast({ title: "Please enter a message", variant: "destructive" });
+      return;
+    }
+    setSubmittingClarification(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await (supabase as any).from("clarification_requests").insert({
+        application_id: app.id,
+        user_id: app.user_id,
+        message: clarificationMessage.trim(),
+        requested_by: session?.user.id,
+      });
+      if (error) throw error;
+
+      // Update application status
+      await supabase.from("partner_applications").update({
+        clarification_requested: true,
+        clarification_message: clarificationMessage.trim(),
+        clarification_requested_at: new Date().toISOString(),
+      } as any).eq("id", app.id);
+
+      setApplications(applications.map(a => a.id === app.id ? {
+        ...a,
+        clarification_requested: true,
+        clarification_message: clarificationMessage.trim(),
+      } : a));
+
+      setClarificationMessage("");
+      setShowClarificationForm(null);
+      toast({ title: "Clarification requested!", description: "Partner will see this on their dashboard." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSubmittingClarification(false);
+    }
+  };
+
+  const submitCredentials = async (app: any) => {
+    if (!credentialsForm.username.trim() || !credentialsForm.password.trim()) {
+      toast({ title: "Please fill all fields", variant: "destructive" });
+      return;
+    }
+    setSubmittingCredentials(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      // Save credentials
+      const { error: credError } = await (supabase as any).from("credential_grants").insert({
+        application_id: app.id,
+        user_id: app.user_id,
+        portal_username: credentialsForm.username.trim(),
+        portal_password: credentialsForm.password.trim(),
+        granted_by: session?.user.id,
+        email_sent: true,
+      });
+      if (credError) throw credError;
+
+      // Update application
+      await supabase.from("partner_applications").update({
+        portal_username: credentialsForm.username.trim(),
+        portal_password: credentialsForm.password.trim(),
+        credentials_sent: true,
+        credentials_sent_at: new Date().toISOString(),
+      } as any).eq("id", app.id);
+
+      setApplications(applications.map(a => a.id === app.id ? {
+        ...a,
+        portal_username: credentialsForm.username.trim(),
+        portal_password: credentialsForm.password.trim(),
+        credentials_sent: true,
+      } : a));
+
+      setCredentialsForm({ username: "", password: "" });
+      setShowCredentialsForm(null);
+      toast({ 
+        title: "Credentials sent!", 
+        description: `Portal access sent to ${app.email || app.phone}` 
+      });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSubmittingCredentials(false);
+    }
   };
 
   const updateApplicationStatus = async (id: string, status: string) => {
