@@ -1,73 +1,119 @@
-# Welcome to your Lovable project
+# CollegeCart - Campus Delivery Platform
 
-## Project info
+A modern web application for campus delivery services with partner management and admin dashboard.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech Stack
 
-## How can I edit this code?
+- React 18 + TypeScript + Vite
+- shadcn-ui + Tailwind CSS
+- Supabase (Auth, Database, Storage)
+- TanStack React Query
+- React Router v6
 
-There are several ways of editing your application.
+## Quick Start
 
-**Use Lovable**
+### 1. Install Dependencies
+```bash
+npm install
+```
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+### 2. Set Environment Variables
+Create a `.env` file (copy from `.env.example`):
+```env
+VITE_SUPABASE_PROJECT_ID="your-project-id"
+VITE_SUPABASE_PUBLISHABLE_KEY="your-anon-key"
+VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+VITE_ASSISTLOOP_AGENT_ID="your-agent-id" # Optional
+```
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 3. Run Development Server
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Visit http://localhost:8080
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Deployment to Vercel
 
-**Use GitHub Codespaces**
+### Step 1: Push to GitHub
+```bash
+git add .
+git commit -m "Ready for deployment"
+git push origin main
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Step 2: Import to Vercel
+1. Go to https://vercel.com
+2. Click "New Project"
+3. Import your GitHub repository
+4. Vercel will auto-detect Vite
 
-## What technologies are used for this project?
+### Step 3: Add Environment Variables
+In Vercel dashboard, add these environment variables:
+- `VITE_SUPABASE_PROJECT_ID`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_URL`
+- `VITE_ASSISTLOOP_AGENT_ID` (optional)
 
-This project is built with:
+### Step 4: Deploy
+Click "Deploy" and wait for build to complete.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Step 5: Update Supabase Settings
+In Supabase Dashboard > Authentication > URL Configuration:
+- Add your Vercel URL to redirect URLs
+- Update site URL
 
-## How can I deploy this project?
+## Features
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- 🏠 Landing page with service information
+- 🤝 Partner application with KYC verification
+- 📊 Partner dashboard
+- 👨‍💼 Admin dashboard
+- 🔐 Secure authentication
+- 📁 Document management
+- 🎫 Support ticket system
+- 📱 Fully responsive
 
-## Can I connect a custom domain to my Lovable project?
+## Admin Access
 
-Yes, you can!
+- URL: `/cca`
+- Email: `admin@collegecarts.in`
+- Password: Set via Supabase Edge Function
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Scripts
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run preview  # Preview production build
+npm run lint     # Run ESLint
+```
+
+## Project Structure
+
+```
+src/
+├── components/     # React components
+├── pages/         # Page components
+├── lib/           # Utilities
+└── integrations/  # Supabase integration
+
+supabase/
+├── migrations/    # Database schema
+└── functions/     # Edge functions
+```
+
+## Security
+
+- All environment variables are in `.gitignore`
+- Row-Level Security (RLS) enabled on all tables
+- Secure file upload with access control
+- No hardcoded credentials
+
+## Support
+
+For issues, create a support ticket through the application.
+
+## License
+
+Proprietary - All rights reserved

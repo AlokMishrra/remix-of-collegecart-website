@@ -15,9 +15,11 @@ const AssistLoopWidget = () => {
         const agentId = import.meta.env.VITE_ASSISTLOOP_AGENT_ID as string | undefined;
 
         if (!agentId) {
-            console.warn(
-                "[AssistLoopWidget] VITE_ASSISTLOOP_AGENT_ID is not set. Widget will not be initialised."
-            );
+            if (import.meta.env.DEV) {
+                console.warn(
+                    "[AssistLoopWidget] VITE_ASSISTLOOP_AGENT_ID is not set. Widget will not be initialised."
+                );
+            }
             return;
         }
 
@@ -36,7 +38,9 @@ const AssistLoopWidget = () => {
         };
 
         script.onerror = () => {
-            console.error("[AssistLoopWidget] Failed to load the AssistLoop widget script.");
+            if (import.meta.env.DEV) {
+                console.error("[AssistLoopWidget] Failed to load the AssistLoop widget script.");
+            }
         };
 
         document.body.appendChild(script);

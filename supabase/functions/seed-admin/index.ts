@@ -6,8 +6,15 @@ Deno.serve(async () => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   );
 
-  const email = "admin@collegecarts.in";
-  const password = "admin123";
+  const email = Deno.env.get("ADMIN_EMAIL") || "admin@collegecarts.in";
+  const password = Deno.env.get("ADMIN_PASSWORD");
+
+  if (!password) {
+    return new Response(
+      JSON.stringify({ error: "ADMIN_PASSWORD environment variable is required" }), 
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+  }
 
   // Check if user already exists
   const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
