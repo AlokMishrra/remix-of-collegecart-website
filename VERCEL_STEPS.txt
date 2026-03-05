@@ -1,0 +1,74 @@
+═══════════════════════════════════════════════════════════════
+  DEPLOY TO VERCEL - SIMPLE 5-STEP GUIDE
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Open Vercel
+───────────────────
+Go to: https://vercel.com/new
+
+
+STEP 2: Import Repository
+──────────────────────────
+• Click "Import Git Repository"
+• Find: remix-of-collegecart-website
+• Click "Import"
+
+
+STEP 3: Add Environment Variables
+──────────────────────────────────
+Click "Environment Variables" and add these 4:
+
+┌─────────────────────────────────────────────────────────────┐
+│ Name:  VITE_SUPABASE_PROJECT_ID                             │
+│ Value: jvkdhfdhmvzrwjwhtyhu                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ Name:  VITE_SUPABASE_PUBLISHABLE_KEY                        │
+│ Value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd │
+│        XBhYmFzZSIsInJlZiI6Imp2a2RoZmRobXZ6cndqd2h0eWh1Ii │
+│        wicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2NzcxNDMsImV4cCI │
+│        6MjA4ODI1MzE0M30.cX7eLOUYWKspN_sBqTK5_ELIJDbJ2Ojs │
+│        WPuctUAhseQ                                          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ Name:  VITE_SUPABASE_URL                                    │
+│ Value: https://jvkdhfdhmvzrwjwhtyhu.supabase.co            │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ Name:  VITE_ASSISTLOOP_AGENT_ID                             │
+│ Value: a1390277-017b-46f8-9d97-4ea77b8581f3                │
+└─────────────────────────────────────────────────────────────┘
+
+✓ Check: Production, Preview, Development
+
+
+STEP 4: Deploy
+──────────────
+• Click "Deploy" button
+• Wait 1-2 minutes
+• Get your URL: https://your-app.vercel.app
+
+
+STEP 5: Update Supabase
+────────────────────────
+1. Go to: https://supabase.com/dashboard/project/jvkdhfdhmvzrwjwhtyhu
+2. Click: Authentication → URL Configuration
+3. Set Site URL: https://your-vercel-url.vercel.app
+4. Add Redirect URL: https://your-vercel-url.vercel.app/**
+5. Click "Save"
+
+
+═══════════════════════════════════════════════════════════════
+  DONE! Your app is live! 🎉
+═══════════════════════════════════════════════════════════════
+
+Test your deployment:
+• Landing: https://your-url.vercel.app/
+• Admin: https://your-url.vercel.app/cca
+  - Email: admin@collegecarts.in
+  - Password: admin123
+
+═══════════════════════════════════════════════════════════════
