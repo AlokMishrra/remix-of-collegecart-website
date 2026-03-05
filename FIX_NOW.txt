@@ -1,0 +1,45 @@
+═══════════════════════════════════════════════════════════════
+  FIX "TOO MANY ATTEMPTS" ERROR - 30 SECONDS
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Click this link
+───────────────────────
+https://supabase.com/dashboard/project/jvkdhfdhmvzrwjwhtyhu/auth/providers
+
+
+STEP 2: Click "Email" provider
+───────────────────────────────
+(It's in the list of providers)
+
+
+STEP 3: Uncheck "Confirm email"
+────────────────────────────────
+Find the checkbox that says "Confirm email"
+UNCHECK it
+
+
+STEP 4: Click "Save"
+────────────────────
+Click the Save button at the bottom
+
+
+STEP 5: Test signup
+────────────────────
+Go to: http://localhost:8080/partner/auth
+Try signing up again - should work instantly!
+
+
+═══════════════════════════════════════════════════════════════
+  DONE! No more rate limit errors! ✅
+═══════════════════════════════════════════════════════════════
+
+WHY THIS WORKS:
+- Disabling email confirmation means no emails are sent
+- No emails = no rate limits
+- Users can sign up instantly without waiting for email
+
+FOR PRODUCTION:
+- You can re-enable email confirmation later
+- For now, disable it for easier testing
+
+═══════════════════════════════════════════════════════════════

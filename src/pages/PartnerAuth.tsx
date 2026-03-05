@@ -73,14 +73,53 @@ const PartnerAuth = () => {
           setLoading(false);
           return;
         }
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email: form.email,
           password: form.password,
-          options: { emailRedirectTo: window.location.origin + "/partner/apply" },
+          options: { 
+            emailRedirectTo: window.location.origin + "/partner/apply",
+            data: {
+              email: form.email
+            }
+          },
         });
-        if (error) throw error;
-        toast({ title: "Account created!", description: "Please check your email to verify your account, then log in." });
-        setIsLogin(true);
+        
+        if (error) {
+          // Handle rate limit error specifically
+          if (error.message.includes('rate limit') || error.message.includes('Email rate limit exceeded') || error.message.includes('Too many')) {
+            toast({ 
+              title: "Rate limit reached", 
+              description: "If you already have an account, please try logging in instead. Otherwise, wait 5 minutes and try again.",
+              variant: "destructive" 
+            });
+            // Auto-switch to login mode to help user
+            setTimeout(() => {
+              setIsLogin(true);
+              setForm({ ...form, confirmPassword: "" });
+            }, 2000);
+          } else if (error.message.includes('already registered') || error.message.includes('User already registered')) {
+            toast({ 
+              title: "Account exists", 
+              description: "This email is already registered. Please log in instead.",
+              variant: "destructive" 
+            });
+            setIsLogin(true);
+          } else {
+            throw error;
+          }
+          setLoading(false);
+          return;
+        }
+        
+        // Check if email confirmation is disabled (user is auto-confirmed)
+        if (data?.user && data?.session) {
+          toast({ title: "Account created!", description: "Redirecting to application..." });
+          // User is auto-logged in, redirect to apply
+          navigate("/partner/apply");
+        } else {
+          toast({ title: "Account created!", description: "Please check your email to verify your account, then log in." });
+          setIsLogin(true);
+        }
       }
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
