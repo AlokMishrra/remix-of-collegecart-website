@@ -7,7 +7,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {
   Clock, CheckCircle2, XCircle, AlertCircle, Send, LogOut, Loader2,
-  TicketCheck, User, FileText, Upload, ExternalLink, FilePlus, RefreshCw, Eye
+  TicketCheck, User, FileText, Upload, ExternalLink, FilePlus, RefreshCw, Eye,
+  HelpCircle, Key, Mail
 } from "lucide-react";
 
 const statusConfig: Record<string, { label: string; color: string; icon: any; description: string }> = {
@@ -239,6 +240,68 @@ const PartnerDashboard = () => {
                   <ExternalLink className="h-4 w-4" />
                   Access Delivery Portal
                 </a>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ─── Clarification Request from Admin ─── */}
+          {application?.clarification_requested && (
+            <motion.div
+              className="rounded-2xl p-6 border-2 border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.06 }}
+            >
+              <div className="flex items-start gap-3">
+                <HelpCircle className="h-6 w-6 text-orange-600 shrink-0 mt-1" />
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold text-orange-800 mb-2">Admin Needs Clarification</h2>
+                  <div className="bg-white/60 rounded-lg p-4 border border-orange-200">
+                    <p className="text-sm text-orange-900 font-medium">{application.clarification_message}</p>
+                    <p className="text-xs text-orange-600 mt-2">
+                      Requested on {new Date(application.clarification_requested_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <p className="text-sm text-orange-700 mt-3">
+                    Please contact admin or raise a query below to provide the requested information.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ─── Portal Credentials from Admin ─── */}
+          {application?.credentials_sent && (
+            <motion.div
+              className="rounded-2xl p-6 border-2 border-blue-300 bg-gradient-to-r from-blue-50 to-cyan-50"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.07 }}
+            >
+              <div className="flex items-start gap-3">
+                <Key className="h-6 w-6 text-blue-600 shrink-0 mt-1" />
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold text-blue-800 mb-2 flex items-center gap-2">
+                    <Mail className="h-5 w-5" />
+                    Portal Login Credentials
+                  </h2>
+                  <div className="bg-white/60 rounded-lg p-4 border border-blue-200 space-y-2">
+                    <div>
+                      <p className="text-xs text-blue-600 font-medium">Username</p>
+                      <p className="text-sm text-blue-900 font-semibold">{application.portal_username}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-blue-600 font-medium">Password</p>
+                      <p className="text-sm text-blue-900 font-semibold">{application.portal_password}</p>
+                    </div>
+                    <p className="text-xs text-blue-600 mt-3">
+                      Sent on {new Date(application.credentials_sent_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <p className="text-sm text-blue-700 mt-3">
+                    Use these credentials to log in to the delivery portal. Keep them secure!
+                  </p>
+                </div>
               </div>
             </motion.div>
           )}

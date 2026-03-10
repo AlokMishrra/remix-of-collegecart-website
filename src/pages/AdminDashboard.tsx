@@ -8,6 +8,7 @@ import {
   CheckCircle2, XCircle, Clock, AlertCircle, Eye, ChevronDown, ChevronUp,
   FileText, Download, FilePlus, Send, X, FileCheck, RefreshCw, HelpCircle, Key, Mail
 } from "lucide-react";
+import { AdminClarificationCredentials } from "@/components/AdminClarificationCredentials";
 
 type Tab = "applications" | "tickets" | "queries";
 
@@ -227,6 +228,60 @@ const AdminDashboard = () => {
         portal_password: credentialsForm.password.trim(),
         credentials_sent: true,
       } : a));
+
+      // Send email notification
+      if (app.email) {
+        console.log("Sending email to:", app.email);
+        try {
+          const emailResult = await supabase.functions.invoke("send-notification", {
+            body: {
+              type: "credentials",
+              partnerEmail: app.email,
+              partnerName: app.full_name,
+              username: credentialsForm.username.trim(),
+              password: credentialsForm.password.trim(),
+            }
+          });
+          
+          console.log("Email result:", emailResult);
+          
+          if (emailResult.error) {
+            console.error("Email send error:", emailResult.error);
+            toast({ 
+              title: "Credentials saved but email failed", 
+              description: `${emailResult.error.message}. Check function logs at: https://supabase.com/dashboard/project/jvkdhfdhmvzrwjwhtyhu/functions/send-notification/logs`,
+              variant: "destructive" 
+            });
+          } else if (emailResult.data?.error) {
+            console.error("Email API error:", emailResult.data.error);
+            toast({ 
+              title: "Credentials saved but email failed", 
+              description: emailResult.data.error,
+              variant: "destructive" 
+            });
+          } else {
+            console.log("Email sent successfully:", emailResult.data);
+            toast({ 
+              title: "Success", 
+              description: "Credentials saved and email sent successfully!",
+            });
+          }
+        } catch (emailError: any) {
+          console.error("Email send failed:", emailError);
+          toast({ 
+            title: "Email error", 
+            description: emailError.message || "Failed to send email",
+            variant: "destructive" 
+          });
+        }
+      } else {
+        console.warn("No email address for partner:", app.full_name);
+        toast({ 
+          title: "Warning", 
+          description: "Partner has no email address. Credentials saved but not emailed.",
+          variant: "destructive" 
+        });
+      }
 
       setCredentialsForm({ username: "", password: "" });
       setShowCredentialsForm(null);
@@ -582,6 +637,23 @@ const AdminDashboard = () => {
                             </div>
                           )}
                         </div>
+
+                        {/* ─── Clarification & Credentials Section ─── */}
+                        <AdminClarificationCredentials
+                          app={app}
+                          showClarificationForm={showClarificationForm}
+                          setShowClarificationForm={setShowClarificationForm}
+                          clarificationMessage={clarificationMessage}
+                          setClarificationMessage={setClarificationMessage}
+                          submittingClarification={submittingClarification}
+                          submitClarificationRequest={submitClarificationRequest}
+                          showCredentialsForm={showCredentialsForm}
+                          setShowCredentialsForm={setShowCredentialsForm}
+                          credentialsForm={credentialsForm}
+                          setCredentialsForm={setCredentialsForm}
+                          submittingCredentials={submittingCredentials}
+                          submitCredentials={submitCredentials}
+                        />
 
                         {/* Status Update */}
                         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">

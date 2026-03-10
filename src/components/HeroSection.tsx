@@ -14,16 +14,17 @@ const HeroSection = () => {
             transition={{ duration: 0.6 }}
           >
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-foreground leading-tight">
+              <span className="sr-only">CollegeCart - College Cart - College Carts - CollegeCarts</span>
               Simplifying Hostel Life,{" "}
               <span className="text-primary">Delivering Everything You Need</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
-              CollegeCart is your hostel-based instant delivery app for <strong className="text-foreground">students</strong>. Delivering everything from snacks, groceries to everyday essentials right to your hostel room, fast.
+              <strong className="text-foreground">CollegeCart</strong> (College Cart, College Carts, CollegeCarts) is your hostel-based instant delivery app for <strong className="text-foreground">students</strong>. Delivering everything from snacks, groceries to everyday essentials right to your hostel room at <strong className="text-foreground">Quantum University, Roorkee</strong>, fast and reliable.
             </p>
             <div className="flex flex-wrap gap-4">
               <a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold text-sm hover:bg-accent transition-colors shadow-lg">
                 <Download className="h-4 w-4" />
-                Install App
+                Order Now
               </a>
               <a href="/partner" className="inline-flex items-center gap-2 px-6 py-3 border-2 border-foreground text-foreground rounded-full font-semibold text-sm hover:bg-foreground hover:text-background transition-colors">
                 <Heart className="h-4 w-4" />
@@ -44,7 +45,7 @@ const HeroSection = () => {
           >
             <motion.img
               src={heroImage}
-              alt="Delivery partner on scooter"
+              alt="CollegeCart delivery - Food and grocery delivery to hostel rooms at Quantum University Roorkee"
               className="w-full max-w-md lg:max-w-lg object-contain"
               animate={{ x: [0, 10, 0, -10, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}

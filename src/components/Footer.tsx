@@ -11,17 +11,21 @@ const Footer = () => {
             <h4 className="font-heading font-bold text-lg mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm opacity-80">
               <li><Link to="/" className="hover:opacity-100 transition-opacity">Home</Link></li>
+              <li><Link to="/about" className="hover:opacity-100 transition-opacity">About Us</Link></li>
+              <li><Link to="/services" className="hover:opacity-100 transition-opacity">Services</Link></li>
+              <li><Link to="/contact" className="hover:opacity-100 transition-opacity">Contact</Link></li>
               <li><Link to="/partner" className="hover:opacity-100 transition-opacity">Partner With Us</Link></li>
-              <li><Link to="/support" className="hover:opacity-100 transition-opacity">Support / Help</Link></li>
-              <li><a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Sign In</a></li>
+              <li><a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Order Now</a></li>
             </ul>
           </div>
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">Information</h4>
             <ul className="space-y-2 text-sm opacity-80">
+              <li><Link to="/support" className="hover:opacity-100 transition-opacity">Support / Help</Link></li>
               <li><Link to="/exchange-returns" className="hover:opacity-100 transition-opacity">Exchange & Returns</Link></li>
+              <li><Link to="/terms" className="hover:opacity-100 transition-opacity">Terms of Service</Link></li>
+              <li><Link to="/privacy" className="hover:opacity-100 transition-opacity">Privacy Policy</Link></li>
               <li><Link to="/terms-conditions" className="hover:opacity-100 transition-opacity">Terms & Conditions</Link></li>
-              <li><Link to="/terms-conditions" className="hover:opacity-100 transition-opacity">Privacy Policy</Link></li>
             </ul>
           </div>
           <div>
