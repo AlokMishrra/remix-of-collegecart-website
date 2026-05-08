@@ -15,7 +15,7 @@ const Footer = () => {
               <li><Link to="/services" className="hover:opacity-100 transition-opacity">Services</Link></li>
               <li><Link to="/contact" className="hover:opacity-100 transition-opacity">Contact</Link></li>
               <li><Link to="/partner" className="hover:opacity-100 transition-opacity">Partner With Us</Link></li>
-              <li><a href="https://collegecart.base44.app/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Order Now</a></li>
+              <li><a href="https://shop.collegecarts.in/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Order Now</a></li>
             </ul>
           </div>
           <div>
