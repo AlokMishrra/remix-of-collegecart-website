@@ -9,7 +9,7 @@ const FAQ = () => {
   const faqs = [
     {
       question: "What is CollegeCart?",
-      answer: "CollegeCart (also known as College Cart, College Carts, or CollegeCarts) is a hostel-based instant delivery service that brings food, groceries, snacks, and everyday essentials directly to your hostel room at Quantum University, Roorkee. We make student life easier by providing fast and reliable delivery services."
+      answer: "CollegeCart is your hostel-based instant delivery app for students. Delivering everything from snacks, groceries to everyday essentials right to your hostel room, fast."
     },
     {
       question: "How does CollegeCart delivery work?",

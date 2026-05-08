@@ -19,7 +19,7 @@ const HeroSection = () => {
               <span className="text-primary">Delivering Everything You Need</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
-              <strong className="text-foreground">CollegeCart</strong> (College Cart, College Carts, CollegeCarts) is your hostel-based instant delivery app for <strong className="text-foreground">students</strong>. Delivering everything from snacks, groceries to everyday essentials right to your hostel room at <strong className="text-foreground">Quantum University, Roorkee</strong>, fast and reliable.
+              <strong className="text-foreground">CollegeCart</strong> is your hostel-based instant delivery app for <strong className="text-foreground">students</strong>. Delivering everything from snacks, groceries to everyday essentials right to your hostel room, fast.
             </p>
             <div className="flex flex-wrap gap-4">
               <a href="https://shop.collegecarts.in/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold text-sm hover:bg-accent transition-colors shadow-lg">
